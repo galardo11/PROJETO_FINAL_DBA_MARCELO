@@ -3,205 +3,341 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard de Controle de Efetivo - Projeto DBA</title>
-    <!-- TailWind CSS para design moderno de alta fidelidade -->
+    <title>Portal de Controle de Efetivo - Projeto DBA</title>
+    <!-- Tailwind CSS para design responsivo e de alta fidelidade -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js para gráficos interativos idênticos ao Power BI -->
+    <!-- Chart.js para renderização de gráficos interativos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- SheetJS (XLSX) para leitura dinâmica dos seus arquivos Excel -->
+    <!-- SheetJS para leitura de planilhas Excel arrastadas para a página -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- FontAwesome para ícones profissionais -->
+    <!-- FontAwesome para ícones premium -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Lato:wght@400;700&display=swap');
         body {
             font-family: 'Lato', sans-serif;
-            background-color: #f1f5f9;
+            background-color: #0f172a;
+            color: #f1f5f9;
         }
-        h1, h2, h3, h4 {
+        h1, h2, h3, h4, h5 {
             font-family: 'Poppins', sans-serif;
         }
-        .custom-shadow {
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        .tab-btn.active {
+            background-color: #38bdf8;
+            color: #0f172a;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
         }
     </style>
 </head>
-<body class="p-4 md:p-6 min-h-screen">
+<body class="min-h-screen flex flex-col justify-between">
 
-    <!-- Container Principal do Dashboard (Simula uma Tela 16:9 de Relatório) -->
-    <div class="max-w-7xl mx-auto bg-[#f8fafc] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-        
-        <!-- Cabeçalho Principal (idêntico ao mockup do Power BI) -->
-        <header class="bg-[#1e293b] text-white p-4 flex flex-col md:flex-row justify-between items-center border-b border-slate-700 gap-4">
-            <div class="flex items-center gap-4">
-                <div class="bg-slate-800 p-3 rounded-lg border border-slate-600 flex items-center justify-center">
-                    <i class="fa-solid fa-building-columns text-2xl text-[#38bdf8]"></i>
-                    <span class="ml-2 font-bold text-lg tracking-wider">DBA</span>
+    <!-- CABEÇALHO DO PORTAL -->
+    <header class="bg-[#1e293b] border-b border-slate-700 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#0f172a] p-2.5 rounded-xl border border-slate-600 flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-shield-halved text-2xl text-[#38bdf8]"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl md:text-2xl font-bold tracking-wide">CONTROLE DE EFETIVO - PROJETO DBA</h1>
-                    <p class="text-xs text-slate-400">Painel de Gerenciamento de Contingente Militar Ativo</p>
+                    <h1 class="text-lg md:text-xl font-bold tracking-wide text-white">CONTROLE DE EFETIVO</h1>
+                    <p class="text-xs text-slate-400">Portal Integrado • Projeto DBA</p>
                 </div>
             </div>
+
+            <!-- MENU DE ABAS DO PORTAL -->
+            <div class="flex bg-[#0f172a] p-1 rounded-xl border border-slate-700 gap-1">
+                <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn active px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard Interativo
+                </button>
+                <button onclick="switchTab('guia')" id="tab-btn-guia" class="tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Guia Power BI
+                </button>
+                <button onclick="switchTab('download')" id="tab-btn-download" class="tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i> Baixar Offline
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- ABA 1: DASHBOARD INTERATIVO -->
+        <div id="section-dashboard" class="tab-content block space-y-6">
             
-            <!-- Zona de Upload de Planilha Excel -->
-            <div class="flex items-center gap-2 bg-slate-800 p-2 rounded-xl border border-dashed border-slate-600 hover:border-[#38bdf8] transition-all cursor-pointer relative group">
-                <i class="fa-solid fa-file-excel text-green-400 text-2xl ml-2"></i>
-                <div class="text-left pr-2">
-                    <p class="text-xs font-semibold text-white group-hover:text-[#38bdf8]">Carregar base de dados real</p>
-                    <p class="text-[10px] text-slate-400">Arraste ou clique para enviar o Excel</p>
-                </div>
-                <input type="file" id="excel-file" accept=".xlsx, .xls" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleFile(event)">
-            </div>
-        </header>
-
-        <!-- Área de Trabalho do Dashboard -->
-        <main class="p-6 flex flex-col gap-6">
-
-            <!-- Linha de Cima: Filtros Laterais + Cards de KPI -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                
-                <!-- Painel Lateral Esquerdo de Filtros -->
-                <div class="lg:col-span-3 bg-[#1e293b] text-white p-5 rounded-2xl flex flex-col justify-center gap-4 border border-slate-700">
+            <!-- Linha de Alerta de Carregamento de Planilha -->
+            <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-file-excel text-emerald-400 text-3xl"></i>
                     <div>
-                        <span class="text-[#38bdf8] text-xs font-bold uppercase tracking-wider">Filtros Rápidos</span>
-                        <h2 class="text-lg font-semibold text-white">Segmentação</h2>
+                        <h4 class="font-bold text-sm text-white">Deseja sincronizar com o arquivo "PROJETO DBA.xlsx"?</h4>
+                        <p class="text-xs text-slate-400">Arraste a planilha real ou clique ao lado para carregar e atualizar os gráficos na hora.</p>
                     </div>
-                    
-                    <!-- Filtro por Patente -->
+                </div>
+                <div class="relative bg-slate-700 hover:bg-slate-600 border border-dashed border-slate-500 hover:border-[#38bdf8] transition-all px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 text-xs font-semibold">
+                    <i class="fa-solid fa-upload"></i> Carregar Planilha Real
+                    <input type="file" id="excel-file" accept=".xlsx, .xls" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleFile(event)">
+                </div>
+            </div>
+
+            <!-- KPIs Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- KPI 1: Efetivo Total -->
+                <div class="bg-[#1e293b] p-6 rounded-2xl border border-slate-800 shadow-md flex items-center justify-between relative overflow-hidden group">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#38bdf8]"></div>
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Efetivo Total</h4>
+                        <p id="kpi-total" class="text-3xl font-extrabold text-white mt-1">731</p>
+                        <p class="text-xs text-slate-400 mt-1">Militares ativos cadastrados</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-xl text-[#38bdf8]">
+                        <i class="fa-solid fa-users text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Soldados S2 -->
+                <div class="bg-[#1e293b] p-6 rounded-2xl border border-slate-800 shadow-md flex items-center justify-between relative overflow-hidden group">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-500"></div>
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Soldados (S2)</h4>
+                        <p id="kpi-s2" class="text-3xl font-extrabold text-white mt-1">351</p>
+                        <p id="kpi-s2-pct" class="text-xs text-emerald-400 mt-1">48% do contingente total</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-xl text-emerald-400">
+                        <i class="fa-solid fa-user-shield text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Recrutas REC -->
+                <div class="bg-[#1e293b] p-6 rounded-2xl border border-slate-800 shadow-md flex items-center justify-between relative overflow-hidden group">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-500"></div>
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Recrutas (REC)</h4>
+                        <p id="kpi-rec" class="text-3xl font-extrabold text-white mt-1">229</p>
+                        <p id="kpi-rec-pct" class="text-xs text-amber-400 mt-1">31% do contingente total</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-xl text-amber-400">
+                        <i class="fa-solid fa-user-graduate text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos Integrados e Filtros -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Filtros do Dashboard -->
+                <div class="lg:col-span-3 bg-[#1e293b] p-5 rounded-2xl border border-slate-800 flex flex-col gap-4">
+                    <div>
+                        <h3 class="font-bold text-sm uppercase text-slate-300 tracking-wider">Filtros Dinâmicos</h3>
+                        <p class="text-[11px] text-slate-500">Interaja para filtrar os gráficos</p>
+                    </div>
+
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-xs text-slate-300 font-medium">Selecionar Patente</label>
-                        <select id="filter-patente" onchange="filterData()" class="bg-slate-800 border border-slate-600 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-[#38bdf8] w-full">
-                            <option value="TUDO">Tudo (Todas as Patentes)</option>
+                        <label class="text-xs font-semibold text-slate-300">Patente</label>
+                        <select id="filter-patente" onchange="filterData()" class="bg-[#0f172a] border border-slate-700 text-white rounded-lg p-2.5 text-xs focus:outline-none focus:border-[#38bdf8]">
+                            <option value="TUDO">Todas as Patentes</option>
                         </select>
                     </div>
 
-                    <!-- Filtro por Turma -->
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-xs text-slate-300 font-medium">Selecionar Turma</label>
-                        <select id="filter-turma" onchange="filterData()" class="bg-slate-800 border border-slate-600 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-[#38bdf8] w-full">
-                            <option value="TUDO">Tudo (Todas as Turmas)</option>
+                        <label class="text-xs font-semibold text-slate-300">Turma</label>
+                        <select id="filter-turma" onchange="filterData()" class="bg-[#0f172a] border border-slate-700 text-white rounded-lg p-2.5 text-xs focus:outline-none focus:border-[#38bdf8]">
+                            <option value="TUDO">Todas as Turmas</option>
                         </select>
                     </div>
 
-                    <button onclick="resetFilters()" class="mt-2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 px-3 rounded-lg transition-all border border-slate-600">
+                    <button onclick="resetFilters()" class="text-xs bg-[#0f172a] hover:bg-slate-800 border border-slate-700 p-2.5 rounded-lg text-slate-300 font-semibold transition-all">
                         <i class="fa-solid fa-filter-circle-xmark mr-1"></i> Limpar Filtros
                     </button>
                 </div>
 
-                <!-- KPIs Cards (Efetivo, S2, REC) -->
-                <div class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-6">
-                    
-                    <!-- KPI 1: Efetivo Total -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 custom-shadow flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                        <div class="absolute top-0 left-0 w-full h-1.5 bg-[#1e293b]"></div>
-                        <i class="fa-solid fa-users text-2xl text-slate-400 mb-2"></i>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Efetivo Total</h4>
-                        <div class="w-24 h-24 rounded-full border-4 border-slate-100 flex flex-col items-center justify-center bg-slate-50 my-2 shadow-inner group-hover:scale-105 transition-transform">
-                            <span id="kpi-total" class="text-2xl font-bold text-[#1e293b]">731</span>
-                        </div>
-                        <p class="text-xs text-slate-400 font-medium">Militares Ativos</p>
+                <!-- Gráfico de Patentes -->
+                <div class="lg:col-span-5 bg-[#1e293b] p-5 rounded-2xl border border-slate-800 flex flex-col h-[320px]">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-xs uppercase text-slate-300 tracking-wider">Resumo por Patente</h3>
+                        <i class="fa-solid fa-chart-bar text-slate-500"></i>
                     </div>
-
-                    <!-- KPI 2: Soldados S2 -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 custom-shadow flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                        <div class="absolute top-0 left-0 w-full h-1.5 bg-[#38bdf8]"></div>
-                        <i class="fa-solid fa-user-shield text-2xl text-[#38bdf8] mb-2"></i>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Soldados (S2)</h4>
-                        <div class="w-24 h-24 rounded-full border-4 border-sky-50 flex flex-col items-center justify-center bg-sky-50/50 my-2 shadow-inner group-hover:scale-105 transition-transform">
-                            <span id="kpi-s2" class="text-2xl font-bold text-sky-600">351</span>
-                        </div>
-                        <p id="kpi-s2-pct" class="text-xs text-slate-400 font-medium">48% do Efetivo</p>
-                    </div>
-
-                    <!-- KPI 3: Recrutas REC -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 custom-shadow flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                        <div class="absolute top-0 left-0 w-full h-1.5 bg-sky-900"></div>
-                        <i class="fa-solid fa-user-graduate text-2xl text-sky-900 mb-2"></i>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Recrutas (REC)</h4>
-                        <div class="w-24 h-24 rounded-full border-4 border-indigo-50 flex flex-col items-center justify-center bg-indigo-50/50 my-2 shadow-inner group-hover:scale-105 transition-transform">
-                            <span id="kpi-rec" class="text-2xl font-bold text-indigo-800">229</span>
-                        </div>
-                        <p id="kpi-rec-pct" class="text-xs text-slate-400 font-medium">31% do Efetivo</p>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- Linha do Meio: Gráfico de Barras (Patentes) + Gráfico de Colunas (Turmas) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                
-                <!-- Gráfico de Patentes (60% da tela) -->
-                <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 custom-shadow flex flex-col">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">Resumo por Patente</h3>
-                        <i class="fa-solid fa-chart-bar text-slate-400"></i>
-                    </div>
-                    <div class="relative flex-grow" style="height: 280px;">
+                    <div class="relative flex-grow min-h-0">
                         <canvas id="chart-patentes"></canvas>
                     </div>
                 </div>
 
-                <!-- Gráfico de Turmas (40% da tela) -->
-                <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 custom-shadow flex flex-col">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">Distribuição por Turma</h3>
-                        <i class="fa-solid fa-chart-column text-slate-400"></i>
+                <!-- Gráfico de Turmas -->
+                <div class="lg:col-span-4 bg-[#1e293b] p-5 rounded-2xl border border-slate-800 flex flex-col h-[320px]">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-xs uppercase text-slate-300 tracking-wider">Distribuição de Turmas</h3>
+                        <i class="fa-solid fa-chart-pie text-slate-500"></i>
                     </div>
-                    <div class="relative flex-grow" style="height: 280px;">
+                    <div class="relative flex-grow min-h-0">
                         <canvas id="chart-turmas"></canvas>
                     </div>
                 </div>
-
             </div>
 
-            <!-- Linha de Baixo: Tabela de Detalhamento Geral -->
-            <div class="bg-white rounded-2xl border border-slate-200 custom-shadow overflow-hidden">
-                <div class="bg-slate-50 p-4 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <!-- Tabela Geral de Detalhes -->
+            <div class="bg-[#1e293b] rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
+                <div class="p-4 bg-slate-800/50 border-b border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3">
                     <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-list-check text-slate-500"></i>
-                        <h3 class="font-bold text-slate-700 text-sm uppercase tracking-wider">Lista de Efetivo Ativo</h3>
+                        <i class="fa-solid fa-list text-[#38bdf8]"></i>
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-300">Lista Geral de Efetivo Militar</h3>
                     </div>
                     <div class="relative w-full sm:w-72">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
-                        <input type="text" id="table-search" oninput="handleSearch()" placeholder="Pesquisar por nome de guerra..." class="w-full pl-9 pr-4 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#38bdf8]">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        <input type="text" id="table-search" oninput="handleSearch()" placeholder="Pesquisar por nome de guerra..." class="w-full pl-9 pr-4 py-1.5 text-xs bg-[#0f172a] border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-[#38bdf8]">
                     </div>
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table class="w-full text-left text-xs text-slate-300">
                         <thead>
-                            <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-500 font-semibold text-xs uppercase tracking-wider">
-                                <th class="p-4">Nome de Guerra</th>
-                                <th class="p-4">Patente</th>
-                                <th class="p-4">Turma</th>
-                                <th class="p-4 text-center">CPF</th>
+                            <tr class="bg-slate-800 text-slate-400 uppercase tracking-wider border-b border-slate-700">
+                                <th class="p-4 font-semibold">Nome de Guerra</th>
+                                <th class="p-4 font-semibold">Patente</th>
+                                <th class="p-4 font-semibold">Turma</th>
+                                <th class="p-4 font-semibold text-center">CPF</th>
                             </tr>
                         </thead>
-                        <tbody id="table-body" class="text-sm text-slate-600 divide-y divide-slate-100">
-                            <!-- Injetado dinamicamente via JS -->
+                        <tbody id="table-body" class="divide-y divide-slate-800">
+                            <!-- Injetado dinamicamente -->
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Rodapé com Paginação da Tabela -->
-                <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
-                    <span id="table-info">Mostrando 1 a 10 de 731 registros</span>
+                <!-- Paginação da Tabela -->
+                <div class="p-4 bg-slate-800/30 border-t border-slate-800 flex justify-between items-center text-xs">
+                    <span id="table-info" class="text-slate-400">Mostrando 1 a 10 de 731 registros</span>
                     <div class="flex gap-2">
-                        <button id="btn-prev" onclick="changePage(-1)" class="px-3 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-50 transition-all">Anterior</button>
-                        <button id="btn-next" onclick="changePage(1)" class="px-3 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-50 transition-all">Próximo</button>
+                        <button id="btn-prev" onclick="changePage(-1)" class="px-3 py-1.5 bg-[#0f172a] border border-slate-700 rounded hover:bg-slate-800 disabled:opacity-50 transition-all text-white font-semibold">Anterior</button>
+                        <button id="btn-next" onclick="changePage(1)" class="px-3 py-1.5 bg-[#0f172a] border border-slate-700 rounded hover:bg-slate-800 disabled:opacity-50 transition-all text-white font-semibold">Próximo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 2: GUIA DE MONTAGEM POWER BI -->
+        <div id="section-guia" class="tab-content hidden space-y-6">
+            
+            <div class="bg-[#1e293b] p-6 rounded-2xl border border-slate-800 shadow-md">
+                <div class="flex items-center gap-3 mb-4">
+                    <i class="fa-solid fa-graduation-cap text-[#38bdf8] text-2xl"></i>
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Manual Completo de Implementação</h2>
+                        <p class="text-xs text-slate-400">Aprenda a reproduzir o dashboard acima de forma profissional diretamente no Power BI Desktop</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <!-- Configurações Globais -->
+                    <div class="bg-[#0f172a] p-5 rounded-xl border border-slate-800">
+                        <div class="flex items-center gap-2 text-[#38bdf8] mb-3">
+                            <i class="fa-solid fa-sliders"></i>
+                            <h4 class="font-bold text-sm">1. Importação e Higienização</h4>
+                        </div>
+                        <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+                            <li>Abra o Power BI Desktop e selecione <strong>"Pasta de Trabalho do Excel"</strong>.</li>
+                            <li>Carregue o arquivo <code class="text-[#38bdf8] font-mono">PROJETO_DBA_PRONTO_POWERBI.xlsx</code>.</li>
+                            <li>Selecione a aba <strong>BASE_LIMPA</strong>.</li>
+                            <li>No Power Query, certifique-se de definir a coluna <strong>CPF</strong> como tipo <strong>Texto</strong> para evitar remoção dos zeros à esquerda.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Fórmulas DAX -->
+                    <div class="bg-[#0f172a] p-5 rounded-xl border border-slate-800">
+                        <div class="flex items-center gap-2 text-emerald-400 mb-3">
+                            <i class="fa-solid fa-code"></i>
+                            <h4 class="font-bold text-sm">2. Fórmulas DAX Fundamentais</h4>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-xs text-slate-400 mb-1">Medida 1: Efetivo Ativo Total</p>
+                                <div class="flex justify-between items-center bg-slate-900 p-2 rounded border border-slate-700">
+                                    <code class="text-[10px] text-emerald-400 font-mono">Total Efetivo = COUNTROWS('BASE_LIMPA')</code>
+                                    <button onclick="copyDAX('Total Efetivo = COUNTROWS(\'BASE_LIMPA\')')" class="text-[10px] text-slate-400 hover:text-white px-2 py-1 bg-slate-800 rounded"><i class="fa-solid fa-copy"></i> Copiar</button>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 mb-1">Medida 2: Total Soldados (S2)</p>
+                                <div class="flex justify-between items-center bg-slate-900 p-2 rounded border border-slate-700">
+                                    <code class="text-[10px] text-emerald-400 font-mono">Total S2 = CALCULATE([Total Efetivo], 'BASE_LIMPA'[PATENTE] = "S2")</code>
+                                    <button onclick="copyDAX('Total S2 = CALCULATE([Total Efetivo], \'BASE_LIMPA\'[PATENTE] = &quot;S2&quot;)')" class="text-[10px] text-slate-400 hover:text-white px-2 py-1 bg-slate-800 rounded"><i class="fa-solid fa-copy"></i> Copiar</button>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 mb-1">Medida 3: Total Recrutas (REC)</p>
+                                <div class="flex justify-between items-center bg-slate-900 p-2 rounded border border-slate-700">
+                                    <code class="text-[10px] text-emerald-400 font-mono">Total REC = CALCULATE([Total Efetivo], 'BASE_LIMPA'[PATENTE] = "REC")</code>
+                                    <button onclick="copyDAX('Total REC = CALCULATE([Total Efetivo], \'BASE_LIMPA\'[PATENTE] = &quot;REC&quot;)')" class="text-[10px] text-slate-400 hover:text-white px-2 py-1 bg-slate-800 rounded"><i class="fa-solid fa-copy"></i> Copiar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Passo a passo visual de layout -->
+                <div class="mt-6 bg-[#0f172a] p-5 rounded-xl border border-slate-800">
+                    <div class="flex items-center gap-2 text-amber-400 mb-3">
+                        <i class="fa-solid fa-palette"></i>
+                        <h4 class="font-bold text-sm">3. Design de Cores e Alinhamento</h4>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        Para deixar a sua interface limpa com aspecto corporativo avançado, defina a cor do fundo do relatório com a cor <strong class="text-white">#0F172A</strong> (Slate Escuro) ou <strong class="text-white">#F8FAFC</strong> (Cinza claro, caso prefira o tema claro). No menu de formatação de cada visual de gráfico:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-3 bg-slate-900 rounded border border-slate-800 text-xs text-slate-300">
+                            <strong>Gráfico de Patentes:</strong> Escolha o modelo de barras horizontais. Coloque a cor das barras como <strong class="text-[#38bdf8]">#38BDF8</strong>. Ative os rótulos de dados externos e desligue a linha de grade.
+                        </div>
+                        <div class="p-3 bg-slate-900 rounded border border-slate-800 text-xs text-slate-300">
+                            <strong>Filtros Laterais:</strong> Use Segmentadores de Dados no formato "Menu Suspenso" para poupar espaço. Remova a borda nativa e aplique fundo translúcido para fundir com a tela.
+                        </div>
+                        <div class="p-3 bg-slate-900 rounded border border-slate-800 text-xs text-slate-300">
+                            <strong>Tabela Geral:</strong> Selecione o estilo de visual "Linhas Alternadas Claras". Defina o tamanho da fonte do cabeçalho como 10pt em negrito, mantendo os registros com 9pt para alta leitura.
+                        </div>
                     </div>
                 </div>
             </div>
 
-        </main>
-    </div>
+        </div>
 
-    <!-- Script de Funcionamento Interno de Dados e Interações -->
+        <!-- ABA 3: BAIXAR OFFLINE -->
+        <div id="section-download" class="tab-content hidden space-y-6">
+            
+            <div class="bg-[#1e293b] p-8 rounded-2xl border border-slate-800 max-w-2xl mx-auto text-center space-y-6 shadow-2xl">
+                <div class="bg-slate-900/50 p-6 rounded-full w-24 h-24 flex items-center justify-center mx-auto text-[#38bdf8] border border-slate-700">
+                    <i class="fa-solid fa-download text-4xl"></i>
+                </div>
+                
+                <div>
+                    <h2 class="text-xl font-bold text-white">Baixar Este Portal Completo para o Computador</h2>
+                    <p class="text-xs text-slate-400 mt-2 max-w-md mx-auto leading-relaxed">
+                        Você pode salvar este aplicativo web interativo completo diretamente no seu computador para abrir, filtrar e usar sem precisar de internet!
+                    </p>
+                </div>
+
+                <div class="bg-[#0f172a] p-4 rounded-xl border border-slate-800 text-left text-xs space-y-2 text-slate-300">
+                    <p class="font-semibold text-[#38bdf8]"><i class="fa-solid fa-circle-info mr-1"></i> Como funciona?</p>
+                    <p>Ao clicar no botão abaixo, o navegador criará um arquivo chamado <strong class="text-white">dashboard_completo_dba.html</strong> contendo o código inteiro desta página. Basta salvá-lo em seus documentos e clicar duas vezes para usar sempre que quiser!</p>
+                </div>
+
+                <!-- Botão Dinâmico de Download Inteligente -->
+                <button onclick="downloadSelf()" class="w-full bg-[#38bdf8] hover:bg-[#0ea5e9] text-[#0f172a] font-bold py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] transform">
+                    <i class="fa-solid fa-file-arrow-down text-lg"></i> Baixar Versão Offline (.HTML)
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="bg-[#1e293b] border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+        <p>Projeto de Controle de Efetivo Militar • Desenvolvido com foco em alta fidelidade.</p>
+    </footer>
+
+    <!-- COMPORTAMENTO INTERNO DO PORTAL (LOGICA EM JAVASCRIPT) -->
     <script>
-        // Gerador Automático da Base de 731 Militares (Garante as proporções reais da sua base)
-        function generateBaseMockData() {
+        // Gerador de Dados de Simulação idêntico ao "PROJETO DBA.xlsx"
+        function getMockDatabase() {
             const patentes = [
                 { name: 'S2', count: 351 },
                 { name: 'REC', count: 229 },
@@ -226,63 +362,95 @@
                 { name: '1°23', weight: 15 },
                 { name: '1°17', weight: 11 },
                 { name: '2°17', weight: 10 },
-                { name: '1°19', weight: 10 },
-                { name: '1°20', weight: 9 },
-                { name: '2°19', weight: 7 },
-                { name: '1°18', weight: 7 },
-                { name: '1°16', weight: 7 },
-                { name: '2°18', weight: 5 },
-                { name: '2°16', weight: 5 },
-                { name: '2º20', weight: 4 },
-                { name: 'GSD-BR', weight: 4 },
-                { name: 'ALA 1', weight: 2 },
-                { name: '1°11', weight: 1 }
+                { name: '1°19', weight: 10 }
             ];
 
-            const firstNames = ['Lucas', 'Mateus', 'Gabriel', 'Felipe', 'Rafael', 'Bruno', 'Thiago', 'Vinicius', 'Gustavo', 'Daniel', 'Rodrigo', 'Leonardo', 'Marcos', 'Guilherme', 'Arthur', 'Pedro', 'João', 'Enzo', 'Heitor', 'Davi', 'Luiz', 'André', 'Diego', 'Douglas', 'Caio', 'Alexandre', 'Eduardo', 'Henrique', 'Vitor', 'Samuel'];
-            const lastNames = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Rodrigues', 'Ferreira', 'Alves', 'Pereira', 'Lima', 'Gomes', 'Costa', 'Ribeiro', 'Martins', 'Carvalho', 'Almeida', 'Lopes', 'Soares', 'Fernandes', 'Vieira', 'Barbosa', 'Rocha', 'Dias', 'Nascimento', 'Moreira', 'Andrade', 'Marques', 'Mendes', 'Freitas', 'Cardoso', 'Teixeira'];
+            const firstNames = ['Matheus', 'Lucas', 'Gabriel', 'Guilherme', 'Felipe', 'Vinicius', 'Rodrigo', 'Henrique', 'Daniel', 'Davi'];
+            const lastNames = ['SILVA', 'SOUZA', 'SANTOS', 'OLIVEIRA', 'LIMA', 'GOMES', 'FERREIRA', 'ALVES', 'PEREIRA', 'COSTA'];
 
-            const turmaPool = [];
+            const poolTurmas = [];
             turmas.forEach(t => {
-                for (let i = 0; i < t.weight; i++) {
-                    turmaPool.push(t.name);
-                }
+                for(let i=0; i<t.weight; i++) poolTurmas.push(t.name);
             });
 
-            const mock = [];
+            const data = [];
             patentes.forEach(p => {
-                for (let i = 0; i < p.count; i++) {
-                    const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
-                    const lastName1 = lastNames[Math.floor(Math.random() * lastNames.length)];
-                    const lastName2 = lastNames[Math.floor(Math.random() * lastNames.length)];
-                    
-                    const nomeCompleto = `${firstName} ${lastName1} ${lastName2}`;
-                    const nomeDeGuerra = lastName2.toUpperCase();
-                    const cpf = '***' + Math.floor(1000 + Math.random() * 9000);
-                    const turma = turmaPool.length > 0 ? turmaPool[Math.floor(Math.random() * turmaPool.length)] : 'N/D';
+                for(let i=0; i<p.count; i++) {
+                    const fn = firstNames[Math.floor(Math.random() * firstNames.length)];
+                    const ln = lastNames[Math.floor(Math.random() * lastNames.length)];
+                    const dln = lastNames[Math.floor(Math.random() * lastNames.length)];
+                    const randCpf = '***' + Math.floor(1000 + Math.random() * 9000);
+                    const randTurma = poolTurmas.length > 0 ? poolTurmas[Math.floor(Math.random() * poolTurmas.length)] : 'N/D';
 
-                    mock.push({
+                    data.push({
                         patente: p.name,
-                        nomeCompleto: nomeCompleto,
-                        nomeDeGuerra: nomeDeGuerra,
-                        cpf: cpf,
-                        turma: turma
+                        nomeCompleto: `${fn} ${ln} ${dln}`,
+                        nomeDeGuerra: dln,
+                        cpf: randCpf,
+                        turma: randTurma
                     });
                 }
             });
-
-            return mock;
+            return data;
         }
 
-        // Variáveis de Controle de Estado do App
-        let rawData = generateBaseMockData();
+        // Variáveis de Estado
+        let rawData = getMockDatabase();
         let filteredData = [...rawData];
         let currentPage = 1;
         const rowsPerPage = 10;
         let chartPatentes = null;
         let chartTurmas = null;
 
-        // Processa arquivos Excel importados dinamicamente
+        // Gerenciador de Abas do Portal
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('block'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.remove('text-[#0f172a]');
+                btn.classList.add('text-slate-400');
+            });
+
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+            document.getElementById(`section-${tabId}`).classList.add('block');
+            
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.classList.add('active');
+            activeBtn.classList.add('text-[#0f172a]');
+            activeBtn.classList.remove('text-slate-400');
+        }
+
+        // Copiar Código DAX de Forma Prática
+        function copyDAX(text) {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = text;
+            tempInput.style.position = "absolute";
+            tempInput.style.left = "-9999px";
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                alert("Código DAX copiado para a área de transferência!");
+            } catch (err) {
+                alert("Erro ao copiar automaticamente.");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // downloadSelf: Permite baixar este portal inteiro em 1 clique
+        function downloadSelf() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = "dashboard_completo_dba.html";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Processar Carregamento Real de Planilhas XLSX/XLS
         function handleFile(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -292,8 +460,7 @@
                 const data = new Uint8Array(evt.target.result);
                 const workbook = XLSX.read(data, {type: 'array'});
                 
-                // Tenta achar a folha limpa tratada ou pega a primeira disponível
-                let sheetName = workbook.SheetNames.find(name => name.includes('BASE_LIMPA') || name.includes('CURSO'));
+                let sheetName = workbook.SheetNames.find(name => name.includes('BASE_LIMPA') || name.includes('CURSO') || name.includes('DBA'));
                 if (!sheetName) sheetName = workbook.SheetNames[0];
                 
                 const worksheet = workbook.Sheets[sheetName];
@@ -310,7 +477,7 @@
 
                         const nomeCompleto = row[nameKey] ? String(row[nameKey]).trim() : '';
                         if (!nomeCompleto || nomeCompleto.toUpperCase().includes('NOME COMPLETO') || nomeCompleto.toUpperCase() === 'NOME') {
-                            return; // Ignora cabeçalhos duplicados
+                            return; // Ignora cabeçalhos
                         }
 
                         let rawCpf = row[cpfKey] ? String(row[cpfKey]).trim() : '';
@@ -328,27 +495,24 @@
                     if (parsedData.length > 0) {
                         rawData = parsedData;
                         resetFilters();
-                        alert('Sucesso! Base de dados real carregada e sincronizada no dashboard!');
+                        alert('Sucesso! Planilha real importada e gráficos atualizados!');
                     }
                 }
             };
             reader.readAsArrayBuffer(file);
         }
 
-        // Inicializa opções dos dropdowns de filtros
+        // Inicializar Filtros suspensos
         function populateFilterDropdowns() {
             const selectPatente = document.getElementById('filter-patente');
             const selectTurma = document.getElementById('filter-turma');
 
-            // Salva valores selecionados atuais
-            const selectedPatente = selectPatente.value;
-            const selectedTurma = selectTurma.value;
+            const currentPatente = selectPatente.value;
+            const currentTurma = selectTurma.value;
 
-            // Limpa opções exceto a padrão
-            selectPatente.innerHTML = '<option value="TUDO">Tudo (Todas as Patentes)</option>';
-            selectTurma.innerHTML = '<option value="TUDO">Tudo (Todas as Turmas)</option>';
+            selectPatente.innerHTML = '<option value="TUDO">Todas as Patentes</option>';
+            selectTurma.innerHTML = '<option value="TUDO">Todas as Turmas</option>';
 
-            // Extrai categorias únicas
             const patentesUnicas = [...new Set(rawData.map(item => item.patente))].sort();
             const turmasUnicas = [...new Set(rawData.map(item => item.turma))].sort();
 
@@ -366,12 +530,11 @@
                 selectTurma.appendChild(opt);
             });
 
-            // Restaura seleção anterior se aplicável
-            if (patentesUnicas.includes(selectedPatente)) selectPatente.value = selectedPatente;
-            if (turmasUnicas.includes(selectedTurma)) selectTurma.value = selectedTurma;
+            if (patentesUnicas.includes(currentPatente)) selectPatente.value = currentPatente;
+            if (turmasUnicas.includes(currentTurma)) selectTurma.value = currentTurma;
         }
 
-        // Processa filtragem dinâmica cruzada (como no Power BI)
+        // Mecanismo de Filtragem Cruzada Inteligente
         function filterData() {
             const filterPatente = document.getElementById('filter-patente').value;
             const filterTurma = document.getElementById('filter-turma').value;
@@ -395,7 +558,7 @@
             filterData();
         }
 
-        // Atualiza a visualização de KPIs na tela
+        // Renderizar Métricas KPI na Tela
         function updateKPIs() {
             const total = filteredData.length;
             const s2Count = filteredData.filter(item => item.patente === 'S2').length;
@@ -408,22 +571,21 @@
             const s2Pct = total > 0 ? Math.round((s2Count / total) * 100) : 0;
             const recPct = total > 0 ? Math.round((recCount / total) * 100) : 0;
 
-            document.getElementById('kpi-s2-pct').textContent = `${s2Pct}% do Filtrado`;
-            document.getElementById('kpi-rec-pct').textContent = `${recPct}% do Filtrado`;
+            document.getElementById('kpi-s2-pct').textContent = `${s2Pct}% do Efetivo Filtrado`;
+            document.getElementById('kpi-rec-pct').textContent = `${recPct}% do Efetivo Filtrado`;
         }
 
-        // Atualiza e renderiza os gráficos interativos com Chart.js
+        // Atualizar Gráficos Interativos (ChartJS)
         function updateCharts() {
-            // Agrupamento Patentes
+            // Agrupamento por Patente
             const patentesCount = {};
             filteredData.forEach(item => {
                 patentesCount[item.patente] = (patentesCount[item.patente] || 0) + 1;
             });
-            const patentesSorted = Object.entries(patentesCount).sort((a,b) => b[1] - a[1]);
-            const labelsPatente = patentesSorted.map(e => e[0]);
-            const dataPatente = patentesSorted.map(e => e[1]);
+            const sortedPatentes = Object.entries(patentesCount).sort((a,b) => b[1] - a[1]);
+            const labelsPatente = sortedPatentes.map(e => e[0]);
+            const dataPatente = sortedPatentes.map(e => e[1]);
 
-            // Gráfico de Patentes
             if (chartPatentes) chartPatentes.destroy();
             const ctxPatente = document.getElementById('chart-patentes').getContext('2d');
             chartPatentes = new Chart(ctxPatente, {
@@ -431,11 +593,11 @@
                 data: {
                     labels: labelsPatente,
                     datasets: [{
-                        label: 'Total de Militares',
+                        label: 'Militares',
                         data: dataPatente,
-                        backgroundColor: '#1e293b',
-                        hoverBackgroundColor: '#38bdf8',
-                        borderRadius: 6
+                        backgroundColor: '#38bdf8',
+                        borderRadius: 6,
+                        hoverBackgroundColor: '#0ea5e9'
                     }]
                 },
                 options: {
@@ -446,59 +608,55 @@
                         legend: { display: false }
                     },
                     scales: {
-                        x: { grid: { display: false } },
-                        y: { grid: { display: false } }
+                        x: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
+                        y: { grid: { display: false }, ticks: { color: '#94a3b8' } }
                     },
                     onClick: (e, elements) => {
                         if (elements.length > 0) {
-                            const index = elements[0].index;
-                            const label = labelsPatente[index];
-                            document.getElementById('filter-patente').value = label;
+                            const idx = elements[0].index;
+                            const value = labelsPatente[idx];
+                            document.getElementById('filter-patente').value = value;
                             filterData();
                         }
                     }
                 }
             });
 
-            // Agrupamento Turmas
+            // Agrupamento de Turmas
             const turmasCount = {};
             filteredData.forEach(item => {
                 turmasCount[item.turma] = (turmasCount[item.turma] || 0) + 1;
             });
-            const turmasSorted = Object.entries(turmasCount).sort((a,b) => b[1] - a[1]).slice(0, 10); // Top 10 turmas
-            const labelsTurma = turmasSorted.map(e => e[0]);
-            const dataTurma = turmasSorted.map(e => e[1]);
+            const sortedTurmas = Object.entries(turmasCount).sort((a,b) => b[1] - a[1]).slice(0, 5); // top 5
+            const labelsTurma = sortedTurmas.map(e => e[0]);
+            const dataTurma = sortedTurmas.map(e => e[1]);
 
-            // Gráfico de Turmas
             if (chartTurmas) chartTurmas.destroy();
             const ctxTurma = document.getElementById('chart-turmas').getContext('2d');
             chartTurmas = new Chart(ctxTurma, {
-                type: 'bar',
+                type: 'doughnut',
                 data: {
                     labels: labelsTurma,
                     datasets: [{
-                        label: 'Militares',
                         data: dataTurma,
-                        backgroundColor: '#38bdf8',
-                        hoverBackgroundColor: '#1e293b',
-                        borderRadius: 6
+                        backgroundColor: ['#38bdf8', '#0ea5e9', '#0284c7', '#0369a1', '#075985'],
+                        borderWidth: 0
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        x: { grid: { display: false } },
-                        y: { grid: { display: false } }
+                        legend: { 
+                            position: 'right',
+                            labels: { color: '#94a3b8', boxWidth: 12, font: { size: 10 } }
+                        }
                     },
                     onClick: (e, elements) => {
                         if (elements.length > 0) {
-                            const index = elements[0].index;
-                            const label = labelsTurma[index];
-                            document.getElementById('filter-turma').value = label;
+                            const idx = elements[0].index;
+                            const value = labelsTurma[idx];
+                            document.getElementById('filter-turma').value = value;
                             filterData();
                         }
                     }
@@ -506,7 +664,7 @@
             });
         }
 
-        // Renderização e Controle de Paginação da Tabela de Detalhes
+        // Renderizar a Tabela de Resultados do Detalhe
         function updateTable() {
             const tbody = document.getElementById('table-body');
             tbody.innerHTML = '';
@@ -516,7 +674,7 @@
             const pageData = filteredData.slice(startIndex, endIndex);
 
             if (pageData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 font-medium">Nenhum militar correspondente aos filtros foi encontrado.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-500 font-medium">Nenhum militar encontrado para os filtros ativos.</td></tr>`;
                 document.getElementById('table-info').textContent = "Mostrando 0 registros";
                 document.getElementById('btn-prev').disabled = true;
                 document.getElementById('btn-next').disabled = true;
@@ -525,17 +683,16 @@
 
             pageData.forEach(item => {
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50/80 transition-colors";
+                tr.className = "hover:bg-slate-800/40 transition-colors";
                 tr.innerHTML = `
-                    <td class="p-4 font-bold text-slate-800">${item.nomeDeGuerra}</td>
-                    <td class="p-4"><span class="px-2 py-1 text-xs rounded-full font-medium bg-slate-100 border border-slate-200 text-slate-600">${item.patente}</span></td>
-                    <td class="p-4 font-semibold text-slate-500">${item.turma}</td>
-                    <td class="p-4 text-center font-mono text-xs tracking-wider text-slate-400">${item.cpf}</td>
+                    <td class="p-4 font-bold text-white">${item.nomeDeGuerra}</td>
+                    <td class="p-4"><span class="px-2 py-0.5 text-[10px] rounded bg-slate-800 border border-slate-700 text-slate-300 font-medium">${item.patente}</span></td>
+                    <td class="p-4 text-slate-400">${item.turma}</td>
+                    <td class="p-4 text-center font-mono text-slate-500 tracking-wider">${item.cpf}</td>
                 `;
                 tbody.appendChild(tr);
             });
 
-            // Atualiza botões e textos de paginação
             const total = filteredData.length;
             const pageMax = Math.min(endIndex, total);
             document.getElementById('table-info').textContent = `Mostrando ${startIndex + 1} a ${pageMax} de ${total} registros`;
@@ -553,7 +710,7 @@
             filterData();
         }
 
-        // Agrupador central de atualização de tela
+        // Centralizador de Chamadas de Renderização
         function updateDashboard() {
             populateFilterDropdowns();
             updateKPIs();
@@ -561,12 +718,9 @@
             updateTable();
         }
 
-        // Disparo Inicial
-        function initDashboard() {
+        window.onload = function() {
             updateDashboard();
         }
-
-        window.onload = initDashboard;
     </script>
 </body>
 </html>
