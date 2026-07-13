@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Controle de Efetivo - Projeto DBA</title>
+  
+    <script src="https://cdn.tailwindcss.com"></script>
+   
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Lato:wght@400;700&display=swap');
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #f1f5f9;
+            
+            
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Poppins', sans-serif;
+            
+        }
+        .custom-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-6 min-h-screen">
+
+   
+    <div class="max-w-7xl mx-auto bg-[#f8fafc] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col text-center">
+        
+     
+        <header class="bg-[#1e293b] text-white p-4 flex flex-col md:flex-row justify-between items-center border-b border-slate-700 gap-4">
+            <div class="flex items-center gap-4">
+                <div class="bg-slate-800 p-3 rounded-lg border border-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-building-columns text-2xl text-[#38bdf8]"></i>
+                    <span class="ml-2 font-bold text-lg tracking-wider">DBA</span>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-wide">CONTROLE DE EFETIVO - PROJETO DBA</h1>
+                    <p class="text-xs text-slate-400">Painel de Gerenciamento Militar Ativo</p>
+                </div>
+            </div>
+            
+            
+            <!--<div class="flex items-center gap-2 bg-slate-800 p-2 rounded-xl border border-dashed border-slate-600 hover:border-[#38bdf8] transition-all cursor-pointer relative group">
+                <i class="fa-solid fa-file-excel text-green-400 text-2xl ml-2"></i>
+                <div class="text-left pr-2">-->
+                   <!-- <p class="text-xs font-semibold text-white group-hover:text-[#38bdf8]">Carregar base de dados real</p>-->
+                    <!--<p class="text-[10px] text-slate-400">Arraste ou clique para enviar o Excel</p>-->
+                </div>
+                <!--<input type="file" id="excel-file" accept=".xlsx, .xls" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleFile(event)">-->
+            </div>
+        </header>
+
+    
+        <main class="p-6 flex flex-col gap-6">
+
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                
+               
+                <div class="lg:col-span-3 bg-[#1e293b] text-white p-5 rounded-2xl flex flex-col justify-center gap-4 border border-slate-700">
+                    <div>
+                        <span class="text-[#38bdf8] text-xs font-bold uppercase tracking-wider">Filtros Rápidos</span>
+                        <h2 class="text-lg font-semibold text-white">Segmentação</h2>
+                    </div>
+                    
+                   
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-xs text-slate-300 font-medium">Selecionar Patente</label>
+                        <select id="filter-patente" onchange="filterData()" class="bg-slate-800 border border-slate-600 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-[#38bdf8] w-full">
+                            <option value="TUDO">Tudo (Todas as Patentes)</option>
+                        </select>
+                    </div>
+
+                   
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-xs text-slate-300 font-medium">Selecionar Turma</label>
+                        <select id="filter-turma" onchange="filterData()" class="bg-slate-800 border border-slate-600 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-[#38bdf8] w-full">
+                            <option value="TUDO">Tudo (Todas as Turmas)</option>
+                        </select>
+                    </div>
+
+                    <button onclick="resetFilters()" class="mt-2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 px-3 rounded-lg transition-all border border-slate-600">
+                        <i class="fa-solid fa-filter-circle-xmark mr-1"></i> Limpar Filtros
+                    </button>
+                </div>
+
+              
+                <div class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    
+                   
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 custom-shadow flex flex-col items-center justify-center text-center relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-full h-1.5 bg-[#1e293b]"></div>
+                        <i class="fa-solid fa-users text-2xl text-slate-400 mb-2"></i>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Efetivo Total</h4>
+                        <div class="w-24 h-24 rounded-full border-4 border-slate-100 flex flex-col items-center justify-center bg-slate-50 my-2 shadow-inner group-hover:scale-105 transition-transform">
+                            <span id="kpi-total" class="text-2xl font-bold text-[#1e293b]">731</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-medium">Militares Ativos</p>
+                    </div>
+
+                    
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 custom-shadow flex flex-col items-center justify-center text-center relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-full h-1.5 bg-[#38bdf8]"></div>
+                        <i class="fa-solid fa-user-shield text-2xl text-[#38bdf8] mb-2"></i>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Soldados (S2)</h4>
+                        <div class="w-24 h-24 rounded-full border-4 border-sky-50 flex flex-col items-center justify-center bg-sky-50/50 my-2 shadow-inner group-hover:scale-105 transition-transform">
+                            <span id="kpi-s2" class="text-2xl font-bold text-sky-600">351</span>
+                        </div>
+                        <p id="kpi-s2-pct" class="text-xs text-slate-400 font-medium">48% do Efetivo</p>
+                    </div>
+
+                    
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 custom-shadow flex flex-col items-center justify-center text-center relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-full h-1.5 bg-sky-900"></div>
+                        <i class="fa-solid fa-user-graduate text-2xl text-sky-900 mb-2"></i>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Recrutas (REC)</h4>
+                        <div class="w-24 h-24 rounded-full border-4 border-indigo-50 flex flex-col items-center justify-center bg-indigo-50/50 my-2 shadow-inner group-hover:scale-105 transition-transform">
+                            <span id="kpi-rec" class="text-2xl font-bold text-indigo-800">229</span>
+                        </div>
+                        <p id="kpi-rec-pct" class="text-xs text-slate-400 font-medium">31% do Efetivo</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+             
+                <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 custom-shadow flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">Resumo por Patente</h3>
+                        <i class="fa-solid fa-chart-bar text-slate-400"></i>
+                    </div>
+                    <div class="relative flex-grow" style="height: 280px;">
+                        <canvas id="chart-patentes"></canvas>
+                    </div>
+                </div>
+
+                
+                <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 custom-shadow flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">Distribuição por Turma</h3>
+                        <i class="fa-solid fa-chart-column text-slate-400"></i>
+                    </div>
+                    <div class="relative flex-grow" style="height: 280px;">
+                        <canvas id="chart-turmas"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            
+            <div class="bg-white rounded-2xl border border-slate-200 custom-shadow overflow-hidden">
+                <div class="bg-slate-50 p-4 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-slate-500"></i>
+                        <h3 class="font-bold text-slate-700 text-sm uppercase tracking-wider">Lista de Efetivo Ativo</h3>
+                    </div>
+                    <div class="relative w-full sm:w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                        <input type="text" id="table-search" oninput="handleSearch()" placeholder="Pesquisar por nome de guerra..." class="w-full pl-9 pr-4 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#38bdf8]">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-500 font-semibold text-xs uppercase tracking-wider">
+                                <th class="p-4">Nome de Guerra</th>
+                                <th class="p-4">Patente</th>
+                                <th class="p-4">Turma</th>
+                                <th class="p-4 text-center">CPF</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body" class="text-sm text-slate-600 divide-y divide-slate-100">
+                          
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+                    <span id="table-info">Mostrando 1 a 10 de 731 registros</span>
+                    <div class="flex gap-2">
+                        <button id="btn-prev" onclick="changePage(-1)" class="px-3 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-50 transition-all">Anterior</button>
+                        <button id="btn-next" onclick="changePage(1)" class="px-3 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-50 transition-all">Próximo</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+   
+    <script>
+       
+        function generateBaseMockData() {
+            const patentes = [
+                { name: 'S2', count: 351 },
+                { name: 'REC', count: 229 },
+                { name: 'CB', count: 46 },
+                { name: 'S1', count: 32 },
+                { name: '3S', count: 30 },
+                { name: '1°TEN', count: 9 },
+                { name: '2°TEN', count: 8 },
+                { name: '2S', count: 8 },
+                { name: '1S', count: 5 },
+                { name: 'CAP', count: 2 },
+                { name: 'TEN CL', count: 1 }
+            ];
+
+            const turmas = [
+                { name: '1°24', weight: 225 },
+                { name: '2°23', weight: 208 },
+                { name: '1°21', weight: 43 },
+                { name: '1°22', weight: 31 },
+                { name: '2°22', weight: 28 },
+                { name: '2°21', weight: 17 },
+                { name: '1°23', weight: 15 },
+                { name: '1°17', weight: 11 },
+                { name: '2°17', weight: 10 },
+                { name: '1°19', weight: 10 },
+                { name: '1°20', weight: 9 },
+                { name: '2°19', weight: 7 },
+                { name: '1°18', weight: 7 },
+                { name: '1°16', weight: 7 },
+                { name: '2°18', weight: 5 },
+                { name: '2°16', weight: 5 },
+                { name: '2º20', weight: 4 },
+                { name: 'GSD-BR', weight: 4 },
+                { name: 'ALA 1', weight: 2 },
+                { name: '1°11', weight: 1 }
+            ];
+
+            const firstNames = ['Lucas', 'Mateus', 'Gabriel', 'Felipe', 'Rafael', 'Bruno', 'Thiago', 'Vinicius', 'Gustavo', 'Daniel', 'Rodrigo', 'Leonardo', 'Marcos', 'Guilherme', 'Arthur', 'Pedro', 'João', 'Enzo', 'Heitor', 'Davi', 'Luiz', 'André', 'Diego', 'Douglas', 'Caio', 'Alexandre', 'Eduardo', 'Henrique', 'Vitor', 'Samuel'];
+            const lastNames = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Rodrigues', 'Ferreira', 'Alves', 'Pereira', 'Lima', 'Gomes', 'Costa', 'Ribeiro', 'Martins', 'Carvalho', 'Almeida', 'Lopes', 'Soares', 'Fernandes', 'Vieira', 'Barbosa', 'Rocha', 'Dias', 'Nascimento', 'Moreira', 'Andrade', 'Marques', 'Mendes', 'Freitas', 'Cardoso', 'Teixeira'];
+
+            const turmaPool = [];
+            turmas.forEach(t => {
+                for (let i = 0; i < t.weight; i++) {
+                    turmaPool.push(t.name);
+                }
+            });
+
+            const mock = [];
+            patentes.forEach(p => {
+                for (let i = 0; i < p.count; i++) {
+                    const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+                    const lastName1 = lastNames[Math.floor(Math.random() * lastNames.length)];
+                    const lastName2 = lastNames[Math.floor(Math.random() * lastNames.length)];
+                    
+                    const nomeCompleto = `${firstName} ${lastName1} ${lastName2}`;
+                    const nomeDeGuerra = lastName2.toUpperCase();
+                    const cpf = '***' + Math.floor(1000 + Math.random() * 9000);
+                    const turma = turmaPool.length > 0 ? turmaPool[Math.floor(Math.random() * turmaPool.length)] : 'N/D';
+
+                    mock.push({
+                        patente: p.name,
+                        nomeCompleto: nomeCompleto,
+                        nomeDeGuerra: nomeDeGuerra,
+                        cpf: cpf,
+                        turma: turma
+                    });
+                }
+            });
+
+            return mock;
+        }
+
+     
+        let rawData = generateBaseMockData();
+        let filteredData = [...rawData];
+        let currentPage = 1;
+        const rowsPerPage = 10;
+        let chartPatentes = null;
+        let chartTurmas = null;
+
+        
+        function handleFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const data = new Uint8Array(evt.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                
+             
+                let sheetName = workbook.SheetNames.find(name => name.includes('BASE_LIMPA') || name.includes('CURSO'));
+                if (!sheetName) sheetName = workbook.SheetNames[0];
+                
+                const worksheet = workbook.Sheets[sheetName];
+                const json = XLSX.utils.sheet_to_json(worksheet);
+                
+                if (json.length > 0) {
+                    const parsedData = [];
+                    json.forEach(row => {
+                        const patentKey = Object.keys(row).find(k => k.toUpperCase().includes('PATENTE'));
+                        const nameKey = Object.keys(row).find(k => k.toUpperCase().includes('NOME COMPLETO') || k.toUpperCase() === 'NOME');
+                        const warNameKey = Object.keys(row).find(k => k.toUpperCase().includes('NOME DE GUERRA'));
+                        const cpfKey = Object.keys(row).find(k => k.toUpperCase() === 'CPF');
+                        const turmaKey = Object.keys(row).find(k => k.toUpperCase().includes('TURMA'));
+
+                        const nomeCompleto = row[nameKey] ? String(row[nameKey]).trim() : '';
+                        if (!nomeCompleto || nomeCompleto.toUpperCase().includes('NOME COMPLETO') || nomeCompleto.toUpperCase() === 'NOME') {
+                            return; // Ignora cabeçalhos duplicados
+                        }
+
+                        let rawCpf = row[cpfKey] ? String(row[cpfKey]).trim() : '';
+                        let cleanCpf = '***' + (rawCpf.replace(/\D/g, '').slice(-4) || '0000');
+
+                        parsedData.push({
+                            patente: row[patentKey] ? String(row[patentKey]).trim() : 'N/D',
+                            nomeCompleto: nomeCompleto,
+                            nomeDeGuerra: row[warNameKey] ? String(row[warNameKey]).trim().toUpperCase() : nomeCompleto.split(' ')[0].toUpperCase(),
+                            cpf: cleanCpf,
+                            turma: row[turmaKey] ? String(row[turmaKey]).trim() : 'N/D'
+                        });
+                    });
+
+                    if (parsedData.length > 0) {
+                        rawData = parsedData;
+                        resetFilters();
+                        alert('Sucesso! Base de dados real carregada e sincronizada no dashboard!');
+                    }
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        
+        function populateFilterDropdowns() {
+            const selectPatente = document.getElementById('filter-patente');
+            const selectTurma = document.getElementById('filter-turma');
+
+          
+            const selectedPatente = selectPatente.value;
+            const selectedTurma = selectTurma.value;
+
+           
+            selectPatente.innerHTML = '<option value="TUDO">Tudo (Todas as Patentes)</option>';
+            selectTurma.innerHTML = '<option value="TUDO">Tudo (Todas as Turmas)</option>';
+
+         
+            const patentesUnicas = [...new Set(rawData.map(item => item.patente))].sort();
+            const turmasUnicas = [...new Set(rawData.map(item => item.turma))].sort();
+
+            patentesUnicas.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                selectPatente.appendChild(opt);
+            });
+
+            turmasUnicas.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                selectTurma.appendChild(opt);
+            });
+
+            
+            if (patentesUnicas.includes(selectedPatente)) selectPatente.value = selectedPatente;
+            if (turmasUnicas.includes(selectedTurma)) selectTurma.value = selectedTurma;
+        }
+
+       
+        function filterData() {
+            const filterPatente = document.getElementById('filter-patente').value;
+            const filterTurma = document.getElementById('filter-turma').value;
+            const searchText = document.getElementById('table-search').value.toLowerCase();
+
+            filteredData = rawData.filter(item => {
+                const matchPatente = filterPatente === 'TUDO' || item.patente === filterPatente;
+                const matchTurma = filterTurma === 'TUDO' || item.turma === filterTurma;
+                const matchSearch = item.nomeDeGuerra.toLowerCase().includes(searchText) || item.nomeCompleto.toLowerCase().includes(searchText);
+                return matchPatente && matchTurma && matchSearch;
+            });
+
+            currentPage = 1;
+            updateDashboard();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-patente').value = 'TUDO';
+            document.getElementById('filter-turma').value = 'TUDO';
+            document.getElementById('table-search').value = '';
+            filterData();
+        }
+
+        
+        function updateKPIs() {
+            const total = filteredData.length;
+            const s2Count = filteredData.filter(item => item.patente === 'S2').length;
+            const recCount = filteredData.filter(item => item.patente === 'REC').length;
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-s2').textContent = s2Count;
+            document.getElementById('kpi-rec').textContent = recCount;
+
+            const s2Pct = total > 0 ? Math.round((s2Count / total) * 100) : 0;
+            const recPct = total > 0 ? Math.round((recCount / total) * 100) : 0;
+
+            document.getElementById('kpi-s2-pct').textContent = `${s2Pct}% do Filtrado`;
+            document.getElementById('kpi-rec-pct').textContent = `${recPct}% do Filtrado`;
+        }
+
+       
+        function updateCharts() {
+           
+            const patentesCount = {};
+            filteredData.forEach(item => {
+                patentesCount[item.patente] = (patentesCount[item.patente] || 0) + 1;
+            });
+            const patentesSorted = Object.entries(patentesCount).sort((a,b) => b[1] - a[1]);
+            const labelsPatente = patentesSorted.map(e => e[0]);
+            const dataPatente = patentesSorted.map(e => e[1]);
+
+          
+            if (chartPatentes) chartPatentes.destroy();
+            const ctxPatente = document.getElementById('chart-patentes').getContext('2d');
+            chartPatentes = new Chart(ctxPatente, {
+                type: 'bar',
+                data: {
+                    labels: labelsPatente,
+                    datasets: [{
+                        label: 'Total de Militares',
+                        data: dataPatente,
+                        backgroundColor: '#1e293b',
+                        hoverBackgroundColor: '#38bdf8',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { display: false } }
+                    },
+                    onClick: (e, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            const label = labelsPatente[index];
+                            document.getElementById('filter-patente').value = label;
+                            filterData();
+                        }
+                    }
+                }
+            });
+
+           
+            const turmasCount = {};
+            filteredData.forEach(item => {
+                turmasCount[item.turma] = (turmasCount[item.turma] || 0) + 1;
+            });
+            const turmasSorted = Object.entries(turmasCount).sort((a,b) => b[1] - a[1]).slice(0, 10); // Top 10 turmas
+            const labelsTurma = turmasSorted.map(e => e[0]);
+            const dataTurma = turmasSorted.map(e => e[1]);
+
+         
+            if (chartTurmas) chartTurmas.destroy();
+            const ctxTurma = document.getElementById('chart-turmas').getContext('2d');
+            chartTurmas = new Chart(ctxTurma, {
+                type: 'bar',
+                data: {
+                    labels: labelsTurma,
+                    datasets: [{
+                        label: 'Militares',
+                        data: dataTurma,
+                        backgroundColor: '#38bdf8',
+                        hoverBackgroundColor: '#1e293b',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { display: false } }
+                    },
+                    onClick: (e, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            const label = labelsTurma[index];
+                            document.getElementById('filter-turma').value = label;
+                            filterData();
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = startIndex + rowsPerPage;
+            const pageData = filteredData.slice(startIndex, endIndex);
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 font-medium">Nenhum militar correspondente aos filtros foi encontrado.</td></tr>`;
+                document.getElementById('table-info').textContent = "Mostrando 0 registros";
+                document.getElementById('btn-prev').disabled = true;
+                document.getElementById('btn-next').disabled = true;
+                return;
+            }
+
+            pageData.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-slate-800">${item.nomeDeGuerra}</td>
+                    <td class="p-4"><span class="px-2 py-1 text-xs rounded-full font-medium bg-slate-100 border border-slate-200 text-slate-600">${item.patente}</span></td>
+                    <td class="p-4 font-semibold text-slate-500">${item.turma}</td>
+                    <td class="p-4 text-center font-mono text-xs tracking-wider text-slate-400">${item.cpf}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            
+            const total = filteredData.length;
+            const pageMax = Math.min(endIndex, total);
+            document.getElementById('table-info').textContent = `Mostrando ${startIndex + 1} a ${pageMax} de ${total} registros`;
+            
+            document.getElementById('btn-prev').disabled = currentPage === 1;
+            document.getElementById('btn-next').disabled = endIndex >= total;
+        }
+
+        function changePage(direction) {
+            currentPage += direction;
+            updateTable();
+        }
+
+        function handleSearch() {
+            filterData();
+        }
+
+       
+        function updateDashboard() {
+            populateFilterDropdowns();
+            updateKPIs();
+            updateCharts();
+            updateTable();
+        }
+
+     
+        function initDashboard() {
+            updateDashboard();
+        }
+
+        window.onload = initDashboard;
+    </script>
+</body>
+</html>
